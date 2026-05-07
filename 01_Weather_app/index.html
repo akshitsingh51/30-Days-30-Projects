@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Weather App</title>
+</head>
+<body>
+
+<div class="card">
+    <div class="search">
+        <input id="searchCity" type="text" placeholder="Enter City name" spellcheck="false">
+        <button><img src="./images/search.png" alt=""></button>
+    </div>
+    <div>
+        <p class="error">Invalid city name</p>
+    </div>
+    <div class="weather">
+        <img src="./images/rain.png" class="weather-icon">
+        <h1 id="temperature" style="font-size: 50px;">22°c</h1>
+        <h1 id="cityName">New York</h1>
+        <div class="stats">
+            <div class="humidity">
+                <img src="./images/humidity.png" class="humidity-icon">
+                <p id="humidity">50%</p>
+                <p>humidity</p>
+            </div>
+            <div class="wind">
+                <img src="./images/wind.png" class="wind-icon">
+                <p id="windSpeed">15 km/h</p>
+                <p>Wind Speed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let apiKey = "e73edc9f934d22f2c77f251d979296eb";
+    let url = "https://api.openweathermap.org/data/2.5/weather?units=metric";
+
+    const searchBox = document.querySelector('.search input');
+    const searchBtn = document.querySelector('.search button');
+    const weatherIcon = document.querySelector('.weather-icon');
+
+    async function checkWeather(cityName) {
+
+        let response = await fetch(`https://api.openweathermap.org/data/2.5/weather?units=metric` + `&q=${cityName}&appid=${apiKey}`)
+
+        if(response.status === 404) {
+            document.querySelector('.error').style.display = "block";
+            document.querySelector('.weather').style.display = "none";
+        } else {
+            let data = await response.json();
+            console.log(data);
+            document.querySelector('#cityName').innerHTML = cityName;
+            document.querySelector('#temperature').innerHTML = data.main.temp + ' °C';
+            document.querySelector('#humidity').innerHTML = data.main.humidity + '%';
+            document.querySelector('#windSpeed').innerHTML = data.wind.speed + ' km/h';
+
+            weatherIcon.src = `./images/${data.weather[0].main}.png`;
+
+            document.querySelector('.weather').style.display = "block";
+            document.querySelector('.error').style.display = "none";
+        }
+    }
+
+    searchBtn.addEventListener('click', () => {
+        checkWeather(searchBox.value);
+    })
+
+</script>
+
+</body>
+</html>
